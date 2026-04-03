@@ -1,0 +1,153 @@
+<!DOCTYPE HTML>
+<html>
+
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body {
+            text-align: center;
+        }
+
+        .vert {
+            margin-bottom: 10%;
+        }
+
+        .hori {
+            margin-bottom: 0%;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="container">
+        <h2>ESP32-CAM Last Photo</h2>
+        <p>It might take more than 5 seconds to capture a photo. 1523</p>
+        <p>Time now: <strong> %timeNow%</strong></p>
+        <p> <a href="/"><button class="button">REFRESH PAGE</button> </a></p>
+        <p> <a href="/capture"><button class="button">capture</button></a></p>
+
+
+        <form action="/get" target=hidden-form>
+            Number of shot in total: %numberOfShot% <input type="number" name="numberOfShot">
+            <input type="submit" value="Submit" onclick=" submitMessage()">
+        </form><br>
+        <form action="/get" target="hidden-form">
+            Interval time in min : %intervalShot% <input type="number" name="intervalShot">
+            <input type="submit" value="Submit" onclick=" submitMessage()">
+        </form><br>
+        <form action="/get" target="hidden-form">
+            Time between shot in second : %timeBetween% <input type="number" name="timeBetween">
+            <input type="submit" value="Submit" onclick=" submitMessage()">
+        </form><br>
+        <form action="/get" target="hidden-form">
+            Number shot during event : %nbShotDuringEvent% <input type="number" name="nbShotDuringEvent">
+            <input type="submit" value="Submit" onclick=" submitMessage()">
+        </form><br>
+        <form action="/get" target="hidden-form">
+            Time start deepsleep : %timeStartDeepSleep% <input type="time" name="timeStartDeepSleep">
+            <input type="Submit" value="Sumbit" onclick="submitMessage()">
+        </form><br>
+        <form action="/get" target="hidden-form">
+            Time stop deepsleep in Hour: %timeStopDeepSleep% <input type="number" name="timeStopDeepSleep">
+            <input type="Submit" value="Sumbit" onclick="submitMessage()">
+        </form><br>
+        <form action="/get" target="hidden-form">
+            Actived Deep sleep 0 Disable 1 Enable:<strong>%activedDeepSleep% </strong><input type="number" name="activedDeepSleep" min="0" max="1">
+            <input type="Submit" value="Sumbit" onclick="submitMessage()">
+        </form><br>
+
+        <p>Time Lapse state: <strong> %STATE%</strong></p>
+
+        <a href="/startTimeLapse"><button class="button">start time lapse</button></a><br>
+        <a href="/stopTimeLapse"><button class="button">stop time lapse</button></a><br>
+        <p>remain shot :<strong>%remain_shot%</strong> </p>
+
+        <form action="/get" target="hidden-form">
+            Set Quality range 10 to 63 lower is better : %setQuality% <input type="number" name="setQuality"min="10" max="63">
+            <input type="Submit" value="Sumbit" onclick="submitMessage()" >
+        </form><br>
+        <form action="/get" target="hidden-form">
+            Set Brightness range -2 to 2 : %setBrightness% <input type="number" name="setBrightness"min="-2" max="2">
+            <input type="Submit" value="Sumbit" onclick="submitMessage()" >
+        </form><br>
+        <form action="/get" target="hidden-form">
+            Set Contrast range -2 to 2 : %setContrast% <input type="number" name="setContrast"min="-2" max="2">
+            <input type="Submit" value="Sumbit" onclick="submitMessage()" >
+        </form><br>
+        <form action="/get" target="hidden-form">
+            Set Saturation range -2 to 2 : %setSaturation% <input type="number" name="setSaturation"min="-2" max="2">
+            <input type="Submit" value="Sumbit" onclick="submitMessage()" >
+        </form><br>
+        <form action="/get" target="hidden-form">
+            Set SpecialEffect range 0 to 6 :: 0 No Effect, 1 Negative, 2 Grayscale
+            <br> 3 Red Tint, 4 Green Tint, 5 Blue Tint, 6 Sepia : %setSaturation% <br>
+            <input type="number" name="setSpecialEffect"min ="0" max="6">
+            <input type="Submit" value="Sumbit" onclick="submitMessage()">
+        </form><br>
+        <form action="/get" target="hidden-form">
+            Set Whiteball 0 Disable 1 Enable : %setWhiteball% <input type="number" name="setWhiteball"min="0" max="1">
+            <input type="Submit" value="Sumbit" onclick="submitMessage()" >
+        </form><br>
+        <form action="/get" target="hidden-form">
+            Set SpecialEffect range 0 to 6 :: 0 Auto,1 Sunny <br> 2 Cloudy,3 Office,4 Home : %setWbMode%<br>
+            <input type="number" name="setWbMode"min="0" max="6">
+            <input type="Submit" value="Sumbit" onclick="submitMessage()" >
+        </form><br>
+        <form action="/get" target="hidden-form">
+            Set ExposureCtrl  0 Disable 1 Enable : %setExposureCtrl% <input type="number" name="setExposureCtrl"min="0" max="1">
+            <input type="Submit" value="Sumbit" onclick="submitMessage()" >
+        </form><br>
+        <form action="/get" target="hidden-form">
+            Set Lenc 0 disable 1 Enable : %setLenc% <input type="number" name="setLenc" min="0" max="1">
+            <input type="Submit" value="Sumbit" onclick="submitMessage()" >
+        </form><br>
+
+
+        <h1><a href="/reset"><button class="button"> '''RESET''' </button></a><br></h1>
+
+    </div>
+    <div><img src="saved-photo" id="photo" width="720px"></div>
+</body>
+<script>
+    var deg = 0;
+    //   function capturePhoto() {
+    //     var xhr = new XMLHttpRequest();
+    //     xhr.open('GET', "/capture", true);
+    //     xhr.send();
+    //  }
+    function timeLapsePhoto() {
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', "/timelapse", true);
+        xhr.send();
+        setTimeout(function () { document.location.reload(false); }, 500);
+    }
+    function rotatePhoto() {
+        var img = document.getElementById("photo");
+        deg += 90;
+        if (isOdd(deg / 90)) { document.getElementById("container").className = "vert"; }
+        else { document.getElementById("container").className = "hori"; }
+        img.style.transform = "rotate(" + deg + "deg)";
+    }
+    function isOdd(n) { return Math.abs(n % 2) == 1; }
+
+    function submitMessage() {
+        alert("Saved value ");
+        setTimeout(function () { document.location.reload(false); }, 500);
+    }
+    setInterval(function () {
+        var xhttp = new XMLHttpRequest();
+        xhttp.onreadystatechange = function () {
+            if (this.readyState == 4 && this.status == 200) {
+                document.getElementById("remain_shot").innerHTML = this.responseText;
+            }
+        };
+        xhttp.open("GET", "/remain_shot", true);
+        xhttp.send();
+    }, 10000);
+
+    setTimeout(function () {
+        location.href = "/"
+    }, 30000);
+</script>
+
+</html>
